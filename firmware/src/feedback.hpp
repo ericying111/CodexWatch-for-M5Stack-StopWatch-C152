@@ -18,7 +18,7 @@ struct Pulses {
 inline Pulses pattern(Cue cue) {
     switch (cue) {
     case Cue::Tap: return {1,28,80,260};
-    case Cue::Swipe: return {1,42,95,260};
+    case Cue::Swipe: case Cue::Button: return {1,42,95,260};
     case Cue::Hold: return {1,57,118,260};
     case Cue::Wifi: case Cue::Switch: return {1,84,135,260};
     case Cue::Waiting: return {2,85,255,190};
@@ -27,8 +27,11 @@ inline Pulses pattern(Cue cue) {
     default: return {0,0,0,1};
     }
 }
+inline bool notification(Cue cue) {
+    return cue>=Cue::Waiting && cue<=Cue::Offline;
+}
 inline bool audible(Cue cue, unsigned volume, bool silent, bool touch, bool notifications) {
-    return !silent && volume && (cue>=Cue::Waiting ? notifications : touch);
+    return !silent && volume && (notification(cue) ? notifications : touch);
 }
 inline bool important(Cue cue) {
     return cue==Cue::Waiting || cue==Cue::Done || cue==Cue::Error;

@@ -6,8 +6,15 @@ uint32_t touchAt=0;
 uint32_t noticeAt=0;
 cw::KeyAction actionAfterRing=cw::KeyAction::None;
 uint32_t ringCompleteAt=0;
+bool holdRingArmed=false;
+bool holdRingAllowed() {
+    // LINK and OFFLINE mean the PC or Codex is unavailable over working Wi-Fi.
+    return page==Page::Face && !portalFailed &&
+        (state=="IDLE" || state=="WIFI" || (state=="PAIR" && !cw::hasWifi()));
+}
 bool showingHold() {
-    return page!=Page::Portal && ((hold.key && !hold.consumed) || actionAfterRing!=cw::KeyAction::None);
+    return holdRingArmed && ((hold.key && !hold.consumed) || actionAfterRing!=cw::KeyAction::None)
+        && holdRingAllowed();
 }
 void returnHome(bool portalStopped=false) {
     if (page==Page::Portal) {
@@ -36,22 +43,53 @@ void openPage(cw::KeyAction action) {
         }
     }
 }
+bool switchChat(int step,uint32_t now) {
+    if (offline() || portalFailed || !deck.swipe(step)) return false;
+    showTask(now);
+    return true;
+}
+bool chatKeysEnabled() {
+    return !portalFailed && !offline() && !(state=="PAIR");
+}
 void buttons(uint32_t now) {
+    static Page pressedPage=Page::Face;
+    static bool shortAllowed=false, canPage=false;
     if (actionAfterRing!=cw::KeyAction::None && now-ringCompleteAt>=72) {
         auto action=actionAfterRing;
         actionAfterRing=cw::KeyAction::None;
         openPage(action);
     }
     const auto result=hold.update(M5.BtnA.isPressed(),M5.BtnB.isPressed(),now);
+    // A task arriving during the hold must not leave a partial ring on screen.
+    if (holdRingArmed && hold.key && !holdRingAllowed()) holdRingArmed=false;
     if (result==cw::KeyAction::Down) {
+        // Snapshot before wake() clears both flags. A page may also close
+        // automatically between press and release.
+        pressedPage=page;
+        holdRingArmed=holdRingAllowed();
+        shortAllowed=!blanked && !dimmed && actionAfterRing==cw::KeyAction::None &&
+            (page!=Page::Face || chatKeysEnabled());
+        canPage=deck.pageCount()>1;
         cw::retryWifiOnInput();
-        touchArmed=false; wake();
-    } else if (result==cw::KeyAction::Short) {
+        // Keep the current task's motion phase. Pressing a key must not
+        // replay a completed checkmark or error shake.
+        touchArmed=false; wake(false);
+    } else if (result==cw::KeyAction::Cancel) {
+        touchArmed=false; wake(false);
+    } else if (result==cw::KeyAction::ShortA || result==cw::KeyAction::ShortB) {
+        dirty=true; // Restore the live ring even if there is no other page.
+        if (!shortAllowed || page!=pressedPage) return;
         if (page!=Page::Face) {feedback(Cue::Back);returnHome();}
-        else wake();
+        else if (chatKeysEnabled()) {
+            const bool yellow=result==cw::KeyAction::ShortA;
+            const bool changedPage=canPage && switchChat(yellow ? -1 : 1,now);
+            // A single chat still gets its key tone, but only a page change vibrates.
+            feedback(Cue::Button,changedPage);
+        }
     } else if (result==cw::KeyAction::Devices || result==cw::KeyAction::Portal) {
         if (page==Page::Portal) return;
         feedback(Cue::Hold);
+        if (!holdRingArmed || !holdRingAllowed()) {openPage(result);return;}
         actionAfterRing=result; ringCompleteAt=now; dirty=true;
     }
 }
@@ -85,9 +123,7 @@ void gestures(uint32_t now) {
         swipe(dx<0?1:-1,now); return;
     }
     if (page==Page::Face && abs(dx)>50 && abs(dx)>abs(dy)) {
-        if (tapAllowed && !offline() && deck.swipe(dx<0?1:-1)) {
-            showTask(now); feedback(Cue::Swipe);
-        }
+        if (tapAllowed && switchChat(dx<0?1:-1,now)) feedback(Cue::Swipe);
         return;
     }
     if (!tapAllowed || moved || abs(dx)>18 || abs(dy)>18 || now-touchAt>600) return;
@@ -189,8 +225,8 @@ template<class Screen> void compose(Screen &g,uint32_t now) {
         g.setTextColor(TFT_WHITE);g.drawString("Hotspot unavailable",233,233);
     } else drawFace(g,now,held);
     if (held) {
-        const bool yellow=hold.key==1 || actionAfterRing==cw::KeyAction::Devices;
+        const bool yellow=actionAfterRing==cw::KeyAction::None ? hold.key==1 : actionAfterRing==cw::KeyAction::Devices;
         const float angle=actionAfterRing!=cw::KeyAction::None ? 360.f : hold.progressAngle(now);
-        cw::paintOuter(g,angle,yellow?g.color565(255,194,84):g.color565(81,190,255),buffered);
+        cw::paintOuter(g,angle,yellow?g.color565(255,194,84):g.color565(81,190,255),buffered,yellow);
     }
 }

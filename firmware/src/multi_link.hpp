@@ -51,15 +51,15 @@ template<class Screen> void drawChatTitle(Screen &g,int x,int y) {
 void showTask(uint32_t now) {
     const auto t=deck.current();
     bool different=t.id!=displayed.id;
-    bool enteringDone=t.kind==cw::Kind::Done && (different || displayed.kind!=t.kind);
     if (different) {motionAt=now;dirty=true;}
     if (displayed.tile!=t.tile || displayed.number!=t.number) dirty=true;
     if (titleWait.update(t.tile,pixels(t.tile)!=nullptr,now)) dirty=true;
     const char *states[]={"IDLE","RUNNING","APPROVAL","DONE","ERROR"};
     setState(states[unsigned(t.kind)],t.kind==cw::Kind::Waiting?"input":"-");
-    if(enteringDone) {
-        completedAt=now;
-        if(different) finalSweep=(t.elapsed%60)*6.f;
+    if (different && t.kind==cw::Kind::Done) {
+        // The saved elapsed time belongs to the digits, not the entry arc.
+        finalSweep=0;
+        startDoneSweep=true;
     }
     elapsed=t.elapsed; runningClock=t.clock; displayed=t;
 }

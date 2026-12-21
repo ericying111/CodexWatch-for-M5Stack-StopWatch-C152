@@ -18,7 +18,7 @@ struct TitleWait {
     }
     bool allowNumber() const {return !token || expired;}
 };
-enum class KeyAction { None, Down, Short, Devices, Portal };
+enum class KeyAction { None, Down, ShortA, ShortB, Cancel, Devices, Portal };
 constexpr uint32_t holdMs=1000;
 constexpr float sweepFor(uint32_t ms) { return ms>=holdMs ? 360.f : ms*360.f/holdMs; }
 // The PC sends whole seconds. Keep the fractional part between polls so
@@ -71,15 +71,17 @@ struct Hold {
         const int down=(a?1:0)|(b?2:0);
         if (!down) {
             KeyAction result=KeyAction::None;
-            if (key && !consumed) result=now-start<holdMs ? KeyAction::Short :
-                key==1 ? KeyAction::Devices : KeyAction::Portal;
+            if (key && !consumed) {
+                if (now-start<holdMs) result=key==1 ? KeyAction::ShortA : KeyAction::ShortB;
+                else result=key==1 ? KeyAction::Devices : KeyAction::Portal;
+            }
             key=0; consumed=false;
             return result;
         }
         if (consumed) return KeyAction::None;
         if (down==3 || (key && key!=down)) {
             consumed=true; key=0;
-            return KeyAction::Short; // abort chord, ignore both releases
+            return KeyAction::Cancel; // ignore both releases until all keys are up
         }
         if (!key) {key=down;start=now;return KeyAction::Down;}
         if (now-start<holdMs) return KeyAction::None;

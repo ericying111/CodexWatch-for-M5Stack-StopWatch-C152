@@ -27,17 +27,21 @@ template<class Screen> void sweepCap(Screen &g,float cx,float cy,uint16_t ink,bo
 
 // Shared by the running sweep, both buttons and the clipped tip refresh.
 // M5GFX counts both edge pixels. Radii 207..223 give a 17 px stroke.
-template<class Screen> void paintOuter(Screen &g,float degrees,uint16_t ink,bool buffered) {
+template<class Screen> void paintOuter(Screen &g,float degrees,uint16_t ink,bool buffered,
+                                      bool counterclockwise=false) {
     constexpr int outer=outerRadius+outerHalfWidth, inner=outerRadius-outerHalfWidth;
     const int x=g.width()/2, y=g.height()/2;
     g.fillArc(x,y,outer,inner,0,360,g.color565(23,34,48));
     if (degrees<=0) return;
     if (degrees>360) degrees=360;
-    g.fillArc(x,y,outer,inner,270,270+degrees,ink);
+    // M5GFX fills clockwise. For yellow, draw from the moving tip to noon.
+    if (counterclockwise) g.fillArc(x,y,outer,inner,270-degrees,270,ink);
+    else g.fillArc(x,y,outer,inner,270,270+degrees,ink);
     if (degrees<360) {
         const float rad=degrees*0.01745329251994329577f;
         g.fillSmoothCircle(x,y-outerRadius,outerHalfWidth,ink);
-        sweepCap(g,x+outerRadius*sinf(rad),y-outerRadius*cosf(rad),ink,buffered);
+        const float dx=outerRadius*sinf(rad);
+        sweepCap(g,x+(counterclockwise?-dx:dx),y-outerRadius*cosf(rad),ink,buffered);
     }
 }
 } // namespace cw

@@ -1,4 +1,4 @@
-# Codex Watch firmware 2.2.0 for M5Stack StopWatch C152
+# Codex Watch firmware 2.2.1 for M5Stack StopWatch C152
 
 Track Codex chats on the round display, switch between paired PCs and receive sound and vibration alerts over Wi-Fi. Use the [Windows app](../WINDOWS.md) to pair a computer. For ready-to-flash images and instructions, see the [flashing guide](../FLASHING.md).
 
@@ -92,4 +92,6 @@ Keep the PC and watch on the same trusted subnet. The listener needs local IPv4 
 
 Pair each new PC separately. The watch follows one PC at a time and keeps your selection when you add another PC. Hold the yellow button for one second, swipe through **Devices** and tap an online PC. The switch takes effect after verification. If the selected PC goes offline or is removed, the watch waits for your next choice.
 
-With a CW3 client, swipe between up to 16 main chats and tap the watch face to switch between weekly and five-hour usage limits. CW3 uses authenticated encryption for chat states and rendered titles. Legacy CW2 sends a single authenticated status without encryption. Use a trusted network, protect physical access to the watch and its USB port, and handle replies and approvals on the PC.
+With a CW3 client, you can follow up to 16 main chats. Press yellow to go back one chat or blue to go forward. You can also swipe in either direction. Tap the watch face to switch between weekly and five-hour usage limits.
+
+CW3 uses authenticated encryption for chat states and rendered titles. Legacy CW2 sends a single authenticated status without encryption. Use a trusted network, protect physical access to the watch and its USB port, and handle replies and approvals on the PC.

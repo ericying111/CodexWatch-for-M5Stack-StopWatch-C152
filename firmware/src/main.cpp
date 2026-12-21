@@ -75,6 +75,8 @@ Quota weekly, fiveHour;
 bool oldQuota = false;
 float drawnSweep = 0, finalSweep = 360;
 uint32_t completedAt = 0;
+bool startDoneSweep = false;
+constexpr uint32_t doneDuration = 600;
 uint32_t motionAt = 0, lastIcon = 0;
 int iconX=0, iconY=0;
 uint16_t iconColor=0;
@@ -168,10 +170,10 @@ String mac(int index,const String &body) {
     return String(signature);
 }
 
-void wake() {
+void wake(bool restartMotion=true) {
     waitingForInput=false;
     changed = millis();
-    motionAt = changed;
+    if (restartMotion) motionAt = changed;
     dimmed = false;
     blanked = false;
     panelPower.wake();
@@ -181,6 +183,7 @@ void wake() {
 void setState(const String& value, const String& reason = "-") {
     if (value != state || detail != reason) {
         if (value == "DONE" && state != "DONE") {
+            startDoneSweep = false;
             finalSweep = state == "RUNNING" && !blanked ? drawnSweep : 360;
             completedAt = millis();
         }
@@ -404,6 +407,12 @@ template<class Screen> void drawOffline(Screen &g,int x,int y,uint32_t now,bool 
     drawIcon(g,now);
 }
 
+bool doneFrameDue(uint32_t now) {
+    // Force the closing frame even when a slow loop skips the deadline.
+    return state=="DONE" && finalSweep<360 &&
+        (startDoneSweep || now-completedAt>=doneDuration || now-lastDraw>=32);
+}
+
 template<class Screen> void drawFace(Screen &g,uint32_t now,bool held) {
     const int x=g.width()/2, y=g.height()/2;
     const bool active=state=="RUNNING", waiting=state=="APPROVAL";
@@ -435,8 +444,15 @@ template<class Screen> void drawFace(Screen &g,uint32_t now,bool held) {
         drawnSweep=runningClock.angle(now);
         degrees=drawnSweep;
     } else if (done) {
-        const float t=min(1.0f,float(now-completedAt)/600.0f);
-        degrees=finalSweep+(360-finalSweep)*t;
+        // Start a newly selected card on its first visible frame. Radio and
+        // speaker work between the input event and this draw can take time.
+        if (startDoneSweep) {
+            completedAt=now;
+            startDoneSweep=false;
+        }
+        const uint32_t age=now-completedAt;
+        if (age>=doneDuration) degrees=finalSweep=360;
+        else degrees=finalSweep+(360-finalSweep)*(float(age)/doneDuration);
     } else if (waiting || failed) degrees=360;
     if (!held) cw::paintOuter(g,degrees,color,buffered);
     drawStatus(g,x,y-(connected ? 97 : 29),title,color,now);
@@ -554,7 +570,6 @@ void loop() {
     const bool animating=showingHold() || transitioningFrom>=0 || outcome!=Result::None;
     const bool sweeping=!modal && state=="RUNNING";
     const uint32_t interval=animating ? 24UL : modal ? 330UL :
-        state=="DONE" && now-completedAt<700 ? 32UL :
         (sweeping && !buffered ? (dimmed ? cw::sweepInterval(true) : 40UL) : 1000UL);
     // Repaint the digits and reset the entire arc at the minute boundary.
     // A long frame must also repaint the path missed by the small tip patch.
@@ -565,7 +580,7 @@ void loop() {
         state!="APPROVAL" || motionAge%1800<900);
     const bool fastIcon=busy || state=="ERROR" || state=="DONE";
     const uint32_t iconInterval=dimmed ? 140UL : (fastIcon ? 32UL : 100UL);
-    if (dirty || redrawSweep || now-lastDraw>=interval) {
+    if (dirty || redrawSweep || (!modal && doneFrameDue(now)) || now-lastDraw>=interval) {
         if (buffered) {
             compose(canvas,now);
             canvas.pushSprite(0,0);

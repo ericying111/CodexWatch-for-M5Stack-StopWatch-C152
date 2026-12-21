@@ -39,8 +39,7 @@ struct Haptic {
     }
 } haptic;
 
-void feedback(Cue cue) {
-    const bool notification=cue>=Cue::Waiting;
+void feedback(Cue cue,bool vibrate=true) {
     const auto &cfg=cw::sound;
     const uint32_t now=millis();
     if (cw::audible(cue,cfg.volume,cfg.silent,cfg.touch,cfg.notifications) &&
@@ -48,9 +47,9 @@ void feedback(Cue cue) {
         const SoundSlice &s=sounds[unsigned(cue)];
         if (cw::important(cue)) M5.Speaker.stop(0);
         M5.Speaker.setVolume(uint8_t(255*sqrtf(cfg.volume/100.f)));
-        M5.Speaker.playRaw(toneBank+s.offset,s.samples,cw::sampleRate,false,1,notification?1:0,true);
+        M5.Speaker.playRaw(toneBank+s.offset,s.samples,cw::sampleRate,false,1,cw::notification(cue)?1:0,true);
     }
-    haptic.play(cue,now);
+    if (vibrate) haptic.play(cue,now);
 }
 void resetMulti();
 // Only signal a genuine loss. Repeated WIFI/LINK reports are one outage.
