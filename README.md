@@ -27,9 +27,9 @@ Step away from your desk and see which Codex chat is still running, which needs 
 | Package | When to use it |
 | --- | --- |
 | **[Windows x64 · 1.1.3](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/v1.1.3/CodexWatch-1.1.3-win-x64.exe)** | Download and run the portable EXE. If the in-app update check fails, see [Updating from a browser](#updating-from-a-browser). |
-| **[C152 · 2.2.1 · Full image](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.1/CodexWatch-C152.bin)** | First installation or full reinstall at `0x0`. |
-| **[C152 · 2.2.1 · App only](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.1/CodexWatch-C152-app.bin)** | Upgrade at `0x10000` only after confirming a matching partition layout with app0 active. |
-| [Firmware source](firmware/) · [ZIP](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.1/CodexWatch-C152-2.2.1-source.zip) | Includes the local setup page, sounds and build scripts. |
+| **[C152 · 2.2.2 · Full image](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.2/CodexWatch-C152.bin)** | First installation or full reinstall at `0x0`. |
+| **[C152 · 2.2.2 · App only](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.2/CodexWatch-C152-app.bin)** | Upgrade at `0x10000` only after confirming a matching partition layout with app0 active. |
+| [Firmware source](firmware/) · [ZIP](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.2/CodexWatch-C152-2.2.2-source.zip) | Includes the local setup page, sounds and build scripts. |
 
 [Windows app](WINDOWS.md) · [Watch firmware](firmware/README.md) · [Flashing and verification](FLASHING.md) · [Latest Windows update](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/latest)
 
@@ -84,7 +84,9 @@ If the watch stays offline, check that you selected the right PC and both device
 | Hold blue for one second | Open Wi-Fi and device setup on your phone using the QR codes. |
 | Press either button in a menu | Return to the watch face. |
 
-The blue ring makes one clockwise turn per minute. When a chat finishes, its **Done** card comes forward for about five seconds. You can revisit it for five minutes without repeating the alert. A new turn in the same chat replaces the card immediately.
+On every **Offline** screen, a ring shows how long to hold the button. Release before the ring closes to cancel.
+
+While a chat is running, the blue ring makes one clockwise turn per minute. When a chat finishes, its **Done** card comes forward for about five seconds. You can revisit it for five minutes without repeating the alert. A new turn in the same chat replaces the card immediately.
 
 ## 5. Manage startup and updates
 

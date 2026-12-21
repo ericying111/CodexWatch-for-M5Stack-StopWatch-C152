@@ -6,7 +6,7 @@ If your watch already runs the desired firmware, skip flashing and [pair it with
 
 ## 1. Choose one image
 
-Download **one** image and `SHA256SUMS.txt` from the [C152 firmware 2.2.1 page](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/tag/firmware-v2.2.1).
+Download **one** image and `SHA256SUMS.txt` from the [C152 firmware 2.2.2 page](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/tag/firmware-v2.2.2).
 
 | File | Offset | Use |
 | --- | --- | --- |

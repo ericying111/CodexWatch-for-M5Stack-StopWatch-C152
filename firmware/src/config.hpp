@@ -5,7 +5,7 @@
 #include <Preferences.h>
 
 namespace cw {
-constexpr const char* firmwareVersion="2.2.1";
+constexpr const char* firmwareVersion="2.2.2";
 constexpr int maxNetworks = 10;
 constexpr int maxDevices = 10;
 struct Computer { String id, name, key, host; };

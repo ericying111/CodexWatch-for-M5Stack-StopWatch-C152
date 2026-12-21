@@ -1,4 +1,4 @@
-# Codex Watch firmware 2.2.1 for M5Stack StopWatch C152
+# Codex Watch firmware 2.2.2 for M5Stack StopWatch C152
 
 Track Codex chats on the round display, switch between paired PCs and receive sound and vibration alerts over Wi-Fi. Use the [Windows app](../WINDOWS.md) to pair a computer. For ready-to-flash images and instructions, see the [flashing guide](../FLASHING.md).
 
@@ -11,6 +11,8 @@ This firmware targets the **M5Stack StopWatch C152** with an ESP32-S3, 16 MB of 
 The green status LED turns off after startup. It may flash during reset or when entering download mode. The watch keeps listening over Wi-Fi when the display sleeps. Tap the screen or press a button to wake it. A new alert can also wake the screen.
 
 After a prolonged Wi-Fi outage, the watch waits up to five minutes between connection attempts. Press a button or tap the screen to skip the wait. If only the selected PC goes offline, the watch stays on Wi-Fi and keeps looking for that PC.
+
+On any **Offline** screen, hold yellow to open **Devices** or blue to open Wi-Fi setup. The ring fills in one second, counterclockwise for yellow and clockwise for blue. Release early to cancel.
 
 ## Build from source
 
@@ -26,7 +28,7 @@ The first build downloads the toolchain and libraries. The script runs PlatformI
 
 With the virtual environment active, run `python build.py` to repeat the build. To compile just the application, run `python -m platformio run -e stopwatch`. The resulting image is `.pio/build/stopwatch/firmware.bin`.
 
-The source includes the local setup page, PCM audio and the sound generator. Only run `python build_sounds.py` if you change `sounds.json`. The watch uses ten sounds. Starting a task is silent. The generator excludes the `Permission` cue from the firmware. All approvals take place on the PC.
+The source includes the local setup page, PCM audio and the sound generator. Only run `python build_sounds.py` if you change `sounds.json`. The watch uses eleven sounds. Starting a task is silent. The generator excludes the `Permission` cue from the firmware. All approvals take place on the PC.
 
 ### Toolchain
 

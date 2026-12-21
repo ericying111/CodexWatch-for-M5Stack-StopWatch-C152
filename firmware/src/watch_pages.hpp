@@ -8,9 +8,8 @@ cw::KeyAction actionAfterRing=cw::KeyAction::None;
 uint32_t ringCompleteAt=0;
 bool holdRingArmed=false;
 bool holdRingAllowed() {
-    // LINK and OFFLINE mean the PC or Codex is unavailable over working Wi-Fi.
     return page==Page::Face && !portalFailed &&
-        (state=="IDLE" || state=="WIFI" || (state=="PAIR" && !cw::hasWifi()));
+        (state=="IDLE" || offline() || (state=="PAIR" && !cw::hasWifi()));
 }
 bool showingHold() {
     return holdRingArmed && ((hold.key && !hold.consumed) || actionAfterRing!=cw::KeyAction::None)
