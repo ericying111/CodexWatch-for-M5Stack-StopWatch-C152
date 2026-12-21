@@ -55,7 +55,7 @@ Use this command only if you confirmed the partition layout and app0 is active. 
 
 ## 5. Pair and connect
 
-Wait for esptool to verify the write and reset the device. **Offline** is normal on first boot. Open the [Windows app](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/tag/v1.1.3) and follow the [pairing and network instructions](README.md#1-pair-the-watch).
+Wait for esptool to verify the write and reset the device. **Offline** is normal on first boot. Open the [Windows app](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/tag/v1.1.4) and follow the [pairing and network instructions](README.md#1-pair-the-watch).
 
 ## Build from source
 

@@ -3,7 +3,7 @@
 | Compatibility | Requirements |
 | --- | --- |
 | Watch | **[M5Stack StopWatch C152](https://docs.m5stack.com/en/core/StopWatch)** with ESP32-S3, 16 MB flash and a 466 × 466 display |
-| PC | **Windows 10 or 11, x64**, with access to local Codex desktop sessions. The portable app runs without Python. |
+| PC | **Windows 10 or 11, x64**, with access to local Codex desktop sessions. No Python installation is required. |
 | Setup | A USB-C data cable for flashing and pairing |
 | Network | Password-protected **2.4 GHz Wi-Fi** for the watch. Connect the PC to the same local network over Ethernet or Wi-Fi. |
 
@@ -26,7 +26,7 @@ Step away from your desk and see which Codex chat is still running, which needs 
 
 | Package | When to use it |
 | --- | --- |
-| **[Windows x64 · 1.1.3](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/v1.1.3/CodexWatch-1.1.3-win-x64.exe)** | Download and run the portable EXE. If the in-app update check fails, see [Updating from a browser](#updating-from-a-browser). |
+| **[Download the Windows x64 installer · 1.1.4](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/v1.1.4/CodexWatch-1.1.4-win-x64.exe)** | For first-time setup and upgrades. [Installation guide](WINDOWS.md#install-codex-watch) · [Checksums](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/v1.1.4/SHA256SUMS.txt) |
 | **[C152 · 2.2.2 · Full image](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.2/CodexWatch-C152.bin)** | First installation or full reinstall at `0x0`. |
 | **[C152 · 2.2.2 · App only](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.2/CodexWatch-C152-app.bin)** | Upgrade at `0x10000` only after confirming a matching partition layout with app0 active. |
 | [Firmware source](firmware/) · [ZIP](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/firmware-v2.2.2/CodexWatch-C152-2.2.2-source.zip) | Includes the local setup page, sounds and build scripts. |
@@ -34,6 +34,8 @@ Step away from your desk and see which Codex chat is still running, which needs 
 [Windows app](WINDOWS.md) · [Watch firmware](firmware/README.md) · [Flashing and verification](FLASHING.md) · [Latest Windows update](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/latest)
 
 ## 1. Pair the watch
+
+Run the installer and choose a folder. You can add a desktop shortcut and choose whether Codex Watch starts when you sign in. Select **Install** or **Update Now**, then **Open Codex Watch**.
 
 If this is your first installation, follow the [flashing guide](FLASHING.md) to install the C152 firmware. Once the watch runs Codex Watch, connect it to your PC with the USB data cable and open the Windows app.
 
@@ -67,7 +69,7 @@ The scan uses your PC’s Wi-Fi adapter. If Windows blocks scanning, review loca
 
 ## 3. Check the connection
 
-Open **Status**. **Listener → Running** means the service has started. Look for **Online** and **Listening to** followed by this PC’s name. Those indicators confirm that the watch is receiving updates over Wi-Fi. You can unplug USB.
+Open **Status**. **Task monitoring → Running** means the service has started. Look for **Online** and **Listening to** followed by this PC’s name. Those indicators confirm that the watch is receiving updates over Wi-Fi. You can unplug USB.
 
 <img src="images/status.png" width="760" alt="Status showing an online watch and three active chats">
 
@@ -98,22 +100,11 @@ Open **Settings** to choose how the Windows app runs.
 
 The app can retry through the GitHub API if the first connection fails. Both routes verify the signed manifest and need access to GitHub’s file servers. The app supports Windows HTTP proxies and explicit proxy scripts. It sends no proxy credentials.
 
-<details>
-<summary>See a sample update</summary>
-
-The example shows the upgrade from Windows app 1.1.2 to 1.1.3.
-
-<img src="images/update.png" width="760" alt="Software Update dialog with Update Now and Later">
-
-</details>
-
 ### Updating from a browser
 
-If your installed app cannot reach GitHub, or has no update button, use your browser for this update. Your watch firmware can stay as it is.
+If you previously ran Codex Watch without installing it, choose **Quit** from the tray menu and run the downloaded installer under the same Windows account. Choose a separate installation folder. Your pairing and preferences carry over. An in-app update keeps the existing launch method. Run the installer to add the Start menu and Windows uninstall entries.
 
-1. Open the [latest Windows version](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/latest) in your browser. If it’s newer than your installed version, download the EXE and the matching `SHA256SUMS.txt`.
-2. In the download folder, run `Get-FileHash -Algorithm SHA256 .\CodexWatch-*-win-x64.exe` in PowerShell. Compare the result for the downloaded EXE with its entry in the checksum list. Stop if they differ.
-3. Choose **Quit** from the tray menu. Replace the old EXE, keeping its location and filename. Launch it under the same Windows account to retain your pairing and preferences.
+If you cannot reach GitHub from the app, use the installer in [Downloads](#downloads). Compare the SHA-256 hash of the file with the matching line in [Checksums](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/v1.1.4/SHA256SUMS.txt) before running it. In PowerShell, run `Get-FileHash -Algorithm SHA256 .\CodexWatch-1.1.4-win-x64.exe` in your download folder. Stop if the hashes differ.
 
 ## Privacy and components
 
@@ -123,10 +114,8 @@ The Windows updater verifies an Ed25519-signed manifest and checks the EXE again
 
 [Firmware dependencies](firmware/THIRD_PARTY.md) · [Desktop notices](NOTICES/) · [Qt sources](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/v1.1.0/CodexWatch-Qt-Sources-6.10.3.zip) · [Replace libraries](tools/)
 
-## Windows app release notes
+## Windows app release notes · [1.1.4](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/tag/v1.1.4) · Major Update
 
-**[Windows 1.1.3](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/tag/v1.1.3)**
-
-- **Watch Wi-Fi** now runs an active scan on the PC. The picker keeps the network name you typed and clears the password when you switch networks.
-- **Check for Updates** can retry through the official GitHub API if the first connection fails. It also supports explicitly configured Windows proxy scripts.
-- Scan and update errors stay visible in Settings, with details about permissions, connectivity or certificate problems.
+- Use one Windows installer for new installations and upgrades. Choose the install folder, whether to add a desktop shortcut and whether to start with Windows.
+- Keep your watch pairing, computer name and preferences when you upgrade under the same Windows account.
+- See the connected PC and active chat count at a glance in the redesigned Status view. Settings now stays in place while you check for updates.
