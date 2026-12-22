@@ -114,6 +114,10 @@ The Windows updater verifies an Ed25519-signed manifest and checks the EXE again
 
 [Firmware dependencies](firmware/THIRD_PARTY.md) · [Desktop notices](NOTICES/) · [Qt sources](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/download/v1.1.0/CodexWatch-Qt-Sources-6.10.3.zip) · [Replace libraries](tools/)
 
+## Contributors
+
+<a href="https://github.com/zhanglinhuijudy-816"><img src="https://avatars.githubusercontent.com/u/372176780?v=4&amp;s=96" width="48" height="48" align="middle" alt="">&nbsp;&nbsp;<strong>@zhanglinhuijudy-816</strong></a>
+
 ## Windows app release notes · [1.1.4](https://github.com/ericying111/CodexWatch-for-M5Stack-StopWatch-C152/releases/tag/v1.1.4) · Major Update
 
 - Use one Windows installer for new installations and upgrades. Choose the install folder, whether to add a desktop shortcut and whether to start with Windows.
